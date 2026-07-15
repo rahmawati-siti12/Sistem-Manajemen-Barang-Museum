@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo $__env->yieldContent('title'); ?> - DigiMuseum Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <?php echo $__env->yieldPushContent('styles'); ?>
+
+    <style>
+        /* ===================== NAVBAR GLASS PREMIUM ===================== */
+        .navbar-admin {
+            background: rgba(160, 140, 125, 0.35);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            padding: 16px 0;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            width: 100%;
+            z-index: 2000;
+            transition: all .3s ease;
+        }
+
+        .navbar-admin.scrolled {
+            background: rgba(160, 140, 125, 0.85) !important;
+            padding: 12px 0 !important;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+        }
+
+        .navbar-admin .nav-link {
+            color: white !important;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar-admin .nav-link:hover {
+            color: #f2e9e4 !important;
+        }
+
+        .admin-wrapper {
+            padding-top: 100px; /* supaya konten tidak ketutup navbar */
+        }
+    </style>
+</head>
+
+<!-- ===================== NAVBAR ADMIN ===================== -->
+<nav class="navbar navbar-expand-lg navbar-admin shadow-sm">
+    <div class="container-fluid px-4">
+
+        <a class="navbar-brand text-white fw-bold d-flex align-items-center gap-2" 
+           href="<?php echo e(route('admin.dashboard')); ?>">
+            <i class="fa-solid fa-landmark fs-4 text-white"></i>
+            <span class="fs-5 text-white">Museum Sejarah Nasional</span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" 
+                data-bs-target="#navbarResponsive">
+            <i class="fa-solid fa-bars text-white fs-3"></i>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-end mt-2 mt-lg-0" id="navbarResponsive">
+
+            <ul class="navbar-nav align-items-center gap-3">
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo e(route('admin.dashboard')); ?>">
+                        <i class="fa-solid fa-house"></i> Beranda
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo e(route('koleksi-barang')); ?>">
+                        <i class="fa-solid fa-box-archive"></i> Koleksi
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo e(route('lokasi-barang')); ?>">
+                        <i class="fa-solid fa-location-dot"></i> Lokasi
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo e(route('laporan-statistik')); ?>">
+                        <i class="fa-solid fa-chart-bar"></i> Laporan
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="<?php echo e(route('user.index')); ?>">
+                        <i class="fa-solid fa-users"></i> User
+                    </a>
+                </li>
+
+                <!-- Profile Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                        <?php $foto = auth()->user()->foto ?? null; ?>
+
+                        <?php if($foto): ?>
+                            <img src="<?php echo e(asset('storage/' . $foto)); ?>"
+                                 class="rounded-circle" width="38" height="38"
+                                 style="object-fit: cover; border:2px solid rgba(255,255,255,0.6);">
+                        <?php else: ?>
+                            <i class="bi bi-person-circle text-white fs-4"></i>
+                        <?php endif; ?>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="border-radius: 10px;">
+                        <li>
+                            <a class="dropdown-item" href="<?php echo e(route('profile')); ?>">
+                                <i class="bi bi-person me-2"></i> Profil Saya
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger"
+                               href="#"
+                               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                <i class="fa-solid fa-right-from-bracket me-2"></i> Keluar
+                            </a>
+                        </li>
+                    </ul>
+
+                    <form id="logout-form" action="<?php echo e(route('logout')); ?>" method="POST" class="d-none"><?php echo csrf_field(); ?></form>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+</nav>
+
+<!-- ===================== CONTENT WRAPPER ===================== -->
+<div class="admin-wrapper container">
+    <?php echo $__env->yieldContent('konten'); ?>
+</div>
+
+<?php echo $__env->make('components.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // efek blur-navbar saat scroll
+    window.addEventListener("scroll", function() {
+        const nav = document.querySelector(".navbar-admin");
+        if (window.scrollY > 50) nav.classList.add("scrolled");
+        else nav.classList.remove("scrolled");
+    });
+</script>
+
+<?php echo $__env->yieldPushContent('scripts'); ?>
+<?php echo $__env->yieldPushContent('modals'); ?>
+
+</body>
+</html>
+<?php /**PATH C:\laragon\www\barang-museum baru banget\barang-museum\resources\views/layout/admin.blade.php ENDPATH**/ ?>
